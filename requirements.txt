@@ -9,6 +9,7 @@ httpx==0.28.1
 
 # Vector DB
 pymilvus==2.4.9
+marshmallow>=3.18,<4  # pymilvus/environs requires marshmallow 3.x
 
 # Document parsers
 PyMuPDF==1.25.1

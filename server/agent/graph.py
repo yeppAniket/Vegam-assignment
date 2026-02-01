@@ -145,18 +145,18 @@ def grounding_node(state: AgentState) -> AgentState:
 def _build_graph() -> StateGraph:
     graph = StateGraph(AgentState)
 
-    graph.add_node("route", route_node)
-    graph.add_node("retrieve", retrieve_node)
-    graph.add_node("build_context", build_context_node)
-    graph.add_node("answer", answer_node)
-    graph.add_node("grounding", grounding_node)
+    graph.add_node("route_step", route_node)
+    graph.add_node("retrieve_step", retrieve_node)
+    graph.add_node("build_context_step", build_context_node)
+    graph.add_node("answer_step", answer_node)
+    graph.add_node("grounding_step", grounding_node)
 
-    graph.set_entry_point("route")
-    graph.add_edge("route", "retrieve")
-    graph.add_edge("retrieve", "build_context")
-    graph.add_edge("build_context", "answer")
-    graph.add_edge("answer", "grounding")
-    graph.add_edge("grounding", END)
+    graph.set_entry_point("route_step")
+    graph.add_edge("route_step", "retrieve_step")
+    graph.add_edge("retrieve_step", "build_context_step")
+    graph.add_edge("build_context_step", "answer_step")
+    graph.add_edge("answer_step", "grounding_step")
+    graph.add_edge("grounding_step", END)
 
     return graph
 

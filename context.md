@@ -1,5 +1,6 @@
 # context.md — Agentic RAG System 
 
+
 ---
 
 ## 1) Non-negotiable requirements (from assignment)

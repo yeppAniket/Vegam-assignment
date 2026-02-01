@@ -137,14 +137,15 @@ class MilvusStore:
 
         hits = []
         for hit in results[0]:
+            locator_raw = hit.entity.locator_json if hasattr(hit.entity, "locator_json") else "{}"
             hits.append({
-                "chunk_id": hit.entity.get("chunk_id"),
-                "doc_id": hit.entity.get("doc_id"),
-                "text": hit.entity.get("text"),
-                "file_name": hit.entity.get("file_name"),
-                "file_type": hit.entity.get("file_type"),
-                "locator": json.loads(hit.entity.get("locator_json", "{}")),
-                "text_hash": hit.entity.get("text_hash"),
+                "chunk_id": hit.id,
+                "doc_id": hit.entity.doc_id,
+                "text": hit.entity.text,
+                "file_name": hit.entity.file_name,
+                "file_type": hit.entity.file_type,
+                "locator": json.loads(locator_raw or "{}"),
+                "text_hash": hit.entity.text_hash,
                 "score": hit.distance,
             })
         return hits
