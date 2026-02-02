@@ -35,7 +35,12 @@ class BM25Index:
         self._index = BM25Okapi(tokenized)
         logger.info(f"BM25 index built with {len(chunks)} chunks")
 
-    def search(self, query: str, top_k: int = 12) -> List[dict]:
+    def search(
+        self,
+        query: str,
+        top_k: int = 12,
+        doc_ids: Optional[List[str]] = None,
+    ) -> List[dict]:
         """Search the BM25 index. Returns list of chunk dicts with 'bm25_score'."""
         if not self.is_ready:
             return []
@@ -43,12 +48,24 @@ class BM25Index:
         tokens = _tokenize(query)
         scores = self._index.get_scores(tokens)
 
-        # Get top-k indices by score
-        ranked = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)[:top_k]
+        doc_id_set = set(doc_ids) if doc_ids else None
+
+        # Get top-k indices by score (optionally filtered by doc_id)
+        if doc_id_set is None:
+            ranked = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)[:top_k]
+        else:
+            filtered = []
+            for idx, score in enumerate(scores):
+                chunk_doc_id = self._chunks[idx].get("doc_id")
+                if chunk_doc_id in doc_id_set:
+                    filtered.append((idx, score))
+            ranked = sorted(filtered, key=lambda x: x[1], reverse=True)[:top_k]
 
         results = []
         for idx, score in ranked:
-            if score <= 0:
+            # rank_bm25 can produce negative scores (e.g., when terms appear in many documents).
+            # Keep ordering signal; only drop true zero-score items.
+            if score == 0:
                 continue
             chunk = self._chunks[idx].copy()
             chunk["bm25_score"] = float(score)

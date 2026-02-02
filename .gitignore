@@ -7,12 +7,14 @@ build/
 .venv/
 venv/
 *.egg
+.pytest_cache/
 
 # Environment
 .env
 
 # Data (keep sample, ignore uploaded objects)
 data/objects/
+data/metadata.db*
 
 # IDE
 .vscode/

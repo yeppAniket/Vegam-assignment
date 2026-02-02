@@ -27,7 +27,11 @@ def vector_search(
     return results
 
 
-def keyword_search(query: str, top_k: int = 12) -> List[dict]:
+def keyword_search(
+    query: str,
+    top_k: int = 12,
+    doc_ids: Optional[List[str]] = None,
+) -> List[dict]:
     """Search using BM25 keyword matching."""
     from server.retrieval.bm25 import get_bm25_index
 
@@ -35,7 +39,7 @@ def keyword_search(query: str, top_k: int = 12) -> List[dict]:
     if not index.is_ready:
         logger.warning("BM25 index not ready, returning empty results")
         return []
-    results = index.search(query, top_k=top_k)
+    results = index.search(query, top_k=top_k, doc_ids=doc_ids)
     logger.info(f"keyword_search: query='{query[:50]}...' returned {len(results)} results")
     return results
 
@@ -49,7 +53,7 @@ def hybrid_search(
     from server.retrieval.fusion import reciprocal_rank_fusion
 
     dense_results = vector_search(query, top_k=top_k, doc_ids=doc_ids)
-    bm25_results = keyword_search(query, top_k=top_k)
+    bm25_results = keyword_search(query, top_k=top_k, doc_ids=doc_ids)
 
     if not bm25_results:
         # Fallback to dense only

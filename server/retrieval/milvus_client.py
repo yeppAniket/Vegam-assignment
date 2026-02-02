@@ -26,9 +26,9 @@ settings = get_settings()
 class MilvusStore:
     """Manages a Milvus collection for chunk embeddings."""
 
-    def __init__(self):
-        self._collection_name = settings.milvus_collection
-        self._dim = settings.embedding_dim
+    def __init__(self, dim: int | None = None, collection_name: str | None = None):
+        self._collection_name = collection_name or settings.milvus_collection
+        self._dim = int(dim or settings.embedding_dim)
         self._collection: Optional[Collection] = None
 
     def connect(self) -> None:
@@ -50,6 +50,22 @@ class MilvusStore:
 
         if utility.has_collection(self._collection_name):
             self._collection = Collection(self._collection_name)
+            existing_dim = None
+            try:
+                for f in self._collection.schema.fields:
+                    if getattr(f, "name", None) == "embedding":
+                        existing_dim = int((f.params or {}).get("dim"))
+                        break
+            except Exception:
+                existing_dim = None
+
+            if existing_dim is not None and existing_dim != self._dim:
+                raise VectorDBError(
+                    f"Milvus collection '{self._collection_name}' has embedding dim={existing_dim}, "
+                    f"but this app is configured for dim={self._dim}. "
+                    "Drop the collection or align your embedding model/dimension."
+                )
+
             self._collection.load()
             return self._collection
 

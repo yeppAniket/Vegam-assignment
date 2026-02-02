@@ -37,7 +37,8 @@ def get_milvus():
     global _milvus_store
     if _milvus_store is None:
         from server.retrieval.milvus_client import MilvusStore
-        _milvus_store = MilvusStore()
+        embedder = get_embedder()
+        _milvus_store = MilvusStore(dim=embedder.dimension)
         _milvus_store.connect()
         _milvus_store.ensure_collection()
     return _milvus_store

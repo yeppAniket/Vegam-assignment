@@ -10,9 +10,9 @@ from server.retrieval.fusion import reciprocal_rank_fusion
 def test_bm25_index_basic():
     index = BM25Index()
     chunks = [
-        {"chunk_id": "1", "text": "Python is a programming language"},
-        {"chunk_id": "2", "text": "Java is also a programming language"},
-        {"chunk_id": "3", "text": "The weather today is sunny and warm"},
+        {"chunk_id": "1", "doc_id": "d1", "text": "Python is a programming language"},
+        {"chunk_id": "2", "doc_id": "d1", "text": "Java is also a programming language"},
+        {"chunk_id": "3", "doc_id": "d2", "text": "The weather today is sunny and warm"},
     ]
     index.build(chunks)
     assert index.is_ready
@@ -21,6 +21,17 @@ def test_bm25_index_basic():
     assert len(results) > 0
     # Python chunk should rank highest
     assert results[0]["chunk_id"] == "1"
+
+def test_bm25_doc_id_filtering():
+    index = BM25Index()
+    chunks = [
+        {"chunk_id": "1", "doc_id": "alpha", "text": "Revenue for Widget A is 1000"},
+        {"chunk_id": "2", "doc_id": "beta", "text": "Revenue for Widget A is 9999"},
+    ]
+    index.build(chunks)
+
+    results = index.search("Widget A revenue", top_k=5, doc_ids=["alpha"])
+    assert [r["chunk_id"] for r in results] == ["1"]
 
 
 def test_bm25_empty_index():
