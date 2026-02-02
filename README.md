@@ -60,6 +60,8 @@ streamlit run apps/streamlit_app.py
 4. Ask questions in the chat interface
 5. View answers with citations and optional agent trace
 
+Sample files are available in `data/sample/` (hiring-focused profile documents for Aniket Mishra across PDF/DOCX/PPTX/XLSX/TXT).
+
 ## Project Structure
 
 ```

@@ -6,7 +6,7 @@ from typing import Optional
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import END, StateGraph
 
-from server.agent.prompts import ANSWER_PROMPT, GROUNDING_PROMPT, ROUTE_PROMPT
+from server.agent.prompts import ANSWER_PROMPT, CHITCHAT_PROMPT, GROUNDING_PROMPT, ROUTE_PROMPT
 from server.agent.schemas import AgentState
 from server.agent.tools import hybrid_search, vector_search
 from server.core.config import get_settings
@@ -34,7 +34,7 @@ def route_node(state: AgentState) -> AgentState:
     response = llm.invoke(prompt)
     route = response.content.strip().lower()
 
-    if route not in ("qa", "summarize", "lookup"):
+    if route not in ("qa", "summarize", "lookup", "chitchat"):
         route = "qa"  # default fallback
 
     trace_entry = {"step": "route", "detail": route}
@@ -140,19 +140,44 @@ def grounding_node(state: AgentState) -> AgentState:
     return state
 
 
+def chitchat_node(state: AgentState) -> AgentState:
+    """Handle greetings and casual messages without document retrieval."""
+    llm = _get_llm()
+    prompt = CHITCHAT_PROMPT.format(query=state["user_query"])
+    response = llm.invoke(prompt)
+    answer = response.content.strip()
+
+    state["answer"] = answer
+    state["citations"] = []
+    state["grounded"] = True
+    state["trace"] = state.get("trace", []) + [
+        {"step": "chitchat", "detail": "Responded conversationally (no retrieval needed)"}
+    ]
+    return state
+
+
+def _route_after_classify(state: AgentState) -> str:
+    """Conditional edge: skip retrieval for chitchat, otherwise retrieve."""
+    if state.get("route") == "chitchat":
+        return "chitchat_step"
+    return "retrieve_step"
+
+
 # ---------- Build the Graph ----------
 
 def _build_graph() -> StateGraph:
     graph = StateGraph(AgentState)
 
     graph.add_node("route_step", route_node)
+    graph.add_node("chitchat_step", chitchat_node)
     graph.add_node("retrieve_step", retrieve_node)
     graph.add_node("build_context_step", build_context_node)
     graph.add_node("answer_step", answer_node)
     graph.add_node("grounding_step", grounding_node)
 
     graph.set_entry_point("route_step")
-    graph.add_edge("route_step", "retrieve_step")
+    graph.add_conditional_edges("route_step", _route_after_classify)
+    graph.add_edge("chitchat_step", END)
     graph.add_edge("retrieve_step", "build_context_step")
     graph.add_edge("build_context_step", "answer_step")
     graph.add_edge("answer_step", "grounding_step")

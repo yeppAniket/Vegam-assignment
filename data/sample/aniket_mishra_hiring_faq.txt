@@ -1,0 +1,57 @@
+Aniket Mishra — Hiring FAQ
+Generated: 2026-02-02
+
+Q: Where are you based?
+A: Bengaluru, India
+
+Q: What is your current role?
+A: Software Engineer, Accenture (2024–Present)
+
+Q: What kinds of roles are you targeting?
+A: Backend/full-stack roles focused on AI-powered products, RAG, and agentic systems.
+
+Q: What is one highlight from your work?
+A: At Accenture, helped build an enterprise RAG + agent system scaling to 100k+ concurrent users (per public portfolio).
+
+Q: What’s your strongest technical focus area right now?
+A: Building production-grade backend systems with LLM/RAG/agents — retrieval quality, evaluation, cost control, and reliability.
+
+Q: What type of team do you thrive in?
+A: Product-minded teams that ship frequently, measure outcomes, and care about clean engineering (observability, testing, reliability).
+
+Q: What’s your preferred tech stack?
+A: TypeScript/Node.js, Python, REST APIs, PostgreSQL, Redis, queues/workers, Docker, and cloud (GCP/Azure/AWS depending on team).
+(Comfortable learning whatever stack the team uses.)
+
+Q: What kind of problems do you enjoy most?
+A: Systems design, building scalable APIs, data pipelines for retrieval, and turning ambiguous requirements into working products.
+
+Q: Are you open to relocation or remote?
+A: Open to remote and willing to relocate for the right role/team.
+
+Q: What level are you looking for?
+A: SDE-I / Backend Engineer / Full-stack Engineer (with strong backend + GenAI focus).
+
+Q: What are 3 keywords that summarize your profile?
+A: Backend systems • Agentic RAG • Product builder
+
+Q: What’s your work style?
+A: Ownership-driven: define scope, build MVP fast, instrument/measure, iterate, and harden for production.
+
+Q: What do you bring to a team besides coding?
+A: Clear communication, strong documentation habits, and the ability to simplify complex systems for stakeholders.
+
+Q: What are you currently learning/improving?
+A: Better evaluation for RAG/agents, system design depth, and performance + reliability at scale.
+
+Q: What kind of interview loops are you preparing for?
+A: DSA + system design + practical backend/LLM engineering (retrieval, APIs, databases, queues, testing).
+
+Q: What’s a quick “tell me about yourself” version?
+A: I’m a backend-focused software engineer building AI-powered products and systems. I enjoy taking ideas from 0→1, making them reliable, and improving retrieval quality and user experience.
+Links:
+- Portfolio: https://www.aniketmishra.work
+- GitHub: https://github.com/yeppAniket
+- LinkedIn: https://www.linkedin.com/in/aniketmishra717/
+- LeetCode: https://leetcode.com/aniketmishra717/
+- Email: aniketmishra717@gmail.com

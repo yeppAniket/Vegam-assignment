@@ -1,172 +1,376 @@
-"""Script to generate sample data files for testing the RAG system."""
+"""Generate hiring-focused sample data about Aniket Mishra (multi-format)."""
+from __future__ import annotations
+
 import os
-import sys
+from datetime import date
 
 # Ensure the data/sample directory exists
 SAMPLE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "sample")
 os.makedirs(SAMPLE_DIR, exist_ok=True)
 
+TODAY = date.today().isoformat()
+
+
+PROFILE = {
+    "name": "Aniket Mishra",
+    "location": "Bengaluru, India",
+    "current_role": "Software Engineer, Accenture (2024–Present)",
+    "education": "B.Tech in Information Technology, Odisha University of Technology and Research (OUTR), Bhubaneswar",
+    "portfolio_site": "https://www.aniketmishra.work",
+    "github": "https://github.com/yeppAniket",
+    "linkedin": "https://www.linkedin.com/in/aniketmishra717/",
+    "leetcode": "https://leetcode.com/aniketmishra717/",
+    "email": "aniketmishra717@gmail.com",
+    "headline": "Software Engineer focused on AI-powered products, RAG systems, and modern web.",
+    "work_highlight": (
+        "Built production-oriented backend features and AI/RAG experiments; see portfolio and GitHub for details."
+    ),
+}
+
+
+PROJECTS = [
+    {
+        "name": "Quick Insight (Chrome Extension)",
+        "type": "Browser extension",
+        "pitch": "Quick summarization/insights directly in the browser.",
+        "links": "See portfolio site and GitHub for the latest.",
+    },
+    {
+        "name": "Discuss (Chat App)",
+        "type": "App",
+        "pitch": "A chat-focused product experiment (hiring-relevant: realtime + UX).",
+        "links": "See portfolio site and GitHub for the latest.",
+    },
+    {
+        "name": "ToonShortsAI",
+        "type": "AI app",
+        "pitch": "AI-assisted short-form content generation concept.",
+        "links": "GitHub: https://github.com/yeppAniket (pinned repos may include it)",
+    },
+    {
+        "name": "FrontPage.ai",
+        "type": "AI app",
+        "pitch": "AI-oriented project concept focused on content/front-page experiences.",
+        "links": "See portfolio site and GitHub for the latest.",
+    },
+    {
+        "name": "Extract fashion trends from social media",
+        "type": "ML/NLP",
+        "pitch": "Extract signals/trends from social content; includes dataset notes and approach.",
+        "links": "GitHub: https://github.com/yeppAniket/Extract-fashion-trends-from-social-media",
+    },
+    {
+        "name": "Snake Game",
+        "type": "Game",
+        "pitch": "Classic snake game implementation (fun + fundamentals).",
+        "links": "See portfolio site and GitHub for the latest.",
+    },
+]
+
+
+SKILLS = [
+    ("AI / RAG", "RAG pipelines, retrieval, chunking, grounding, vector databases"),
+    ("Backend", "FastAPI, APIs, async IO, data processing"),
+    ("Data", "SQL, SQLite, data modeling, ETL-style pipelines"),
+    ("Search", "Hybrid retrieval (dense + BM25), ranking/fusion"),
+    ("Dev", "Docker, local dev workflows, testing"),
+]
+
+def _fallback_path(path: str) -> str:
+    root, ext = os.path.splitext(path)
+    return f"{root}_{TODAY}{ext}"
+
 
 def create_xlsx():
-    """Create a sample Excel spreadsheet."""
+    """Create a profile spreadsheet (hiring-focused)."""
     from openpyxl import Workbook
 
     wb = Workbook()
 
-    # Sheet 1: Sales Data
-    ws1 = wb.active
-    ws1.title = "Sales Data"
-    ws1.append(["Product", "Region", "Q1 Revenue", "Q2 Revenue", "Q3 Revenue", "Total"])
-    data = [
-        ["AcmeCloud Pro", "North America", 5200000, 5800000, 6400000, 17400000],
-        ["AcmeCloud Pro", "Europe", 2100000, 2400000, 2800000, 7300000],
-        ["AcmeCloud Pro", "Asia Pacific", 1800000, 2000000, 2300000, 6100000],
-        ["AcmeCloud Basic", "North America", 3100000, 3400000, 3600000, 10100000],
-        ["AcmeCloud Basic", "Europe", 1200000, 1400000, 1500000, 4100000],
-        ["AcmeLicense", "North America", 4500000, 4200000, 4100000, 12800000],
-        ["AcmeLicense", "Europe", 2200000, 2100000, 2000000, 6300000],
-        ["Professional Services", "Global", 1500000, 1600000, 1700000, 4800000],
-    ]
-    for row in data:
-        ws1.append(row)
+    # Sheet 1: Candidate Summary
+    ws = wb.active
+    ws.title = "Candidate Summary"
+    ws.append(["Field", "Value"])
+    ws.append(["Name", PROFILE["name"]])
+    ws.append(["Location", PROFILE["location"]])
+    ws.append(["Current Role", PROFILE["current_role"]])
+    ws.append(["Education", PROFILE["education"]])
+    ws.append(["Headline", PROFILE["headline"]])
+    ws.append(["Work Highlight", PROFILE["work_highlight"]])
+    ws.append(["Portfolio", PROFILE["portfolio_site"]])
+    ws.append(["GitHub", PROFILE["github"]])
+    ws.append(["LinkedIn", PROFILE["linkedin"]])
+    ws.append(["LeetCode", PROFILE["leetcode"]])
+    ws.append(["Email", PROFILE["email"]])
+    ws.append(["Generated", TODAY])
 
-    # Sheet 2: Employee Metrics
-    ws2 = wb.create_sheet("Employee Metrics")
-    ws2.append(["Department", "Headcount", "New Hires Q3", "Attrition Rate %", "Avg Satisfaction"])
-    emp_data = [
-        ["Engineering", 520, 150, 3.2, 8.1],
-        ["Sales", 280, 90, 5.1, 7.5],
-        ["Marketing", 120, 40, 4.0, 7.8],
-        ["Customer Support", 180, 35, 6.2, 7.2],
-        ["Product Management", 85, 15, 2.5, 8.5],
-        ["Operations", 65, 10, 3.0, 7.9],
-    ]
-    for row in emp_data:
-        ws2.append(row)
+    # Sheet 2: Experience
+    ws2 = wb.create_sheet("Experience")
+    ws2.append(["Company", "Role", "Start", "End", "Highlights"])
+    ws2.append(
+        [
+            "Accenture",
+            "Software Engineer",
+            "2024",
+            "Present",
+            PROFILE["work_highlight"],
+        ]
+    )
 
-    path = os.path.join(SAMPLE_DIR, "acme_financials.xlsx")
-    wb.save(path)
-    print(f"Created: {path}")
+    # Sheet 3: Projects
+    ws3 = wb.create_sheet("Projects")
+    ws3.append(["Project", "Type", "Pitch", "Links"])
+    for p in PROJECTS:
+        ws3.append([p["name"], p["type"], p["pitch"], p["links"]])
+
+    # Sheet 4: Skills
+    ws4 = wb.create_sheet("Skills")
+    ws4.append(["Category", "Notes"])
+    for category, notes in SKILLS:
+        ws4.append([category, notes])
+
+    # Sheet 5: Hiring Q&A (answerable via RAG)
+    ws5 = wb.create_sheet("Hiring Q&A")
+    ws5.append(["Question", "Answer"])
+    ws5.append(
+        [
+            "Where is Aniket based?",
+            PROFILE["location"],
+        ]
+    )
+    ws5.append(
+        [
+            "What is Aniket's current role?",
+            PROFILE["current_role"],
+        ]
+    )
+    ws5.append(
+        [
+            "What kind of work does Aniket want to do?",
+            "AI-powered products, RAG systems, and modern web engineering.",
+        ]
+    )
+    ws5.append(
+        [
+            "What is a notable highlight from Aniket's work?",
+            PROFILE["work_highlight"],
+        ]
+    )
+
+    path = os.path.join(SAMPLE_DIR, "aniket_mishra_profile.xlsx")
+    try:
+        wb.save(path)
+        print(f"Created: {path}")
+    except PermissionError:
+        alt = _fallback_path(path)
+        wb.save(alt)
+        print(f"Created (fallback): {alt}")
 
 
 def create_docx():
-    """Create a sample DOCX document."""
+    """Create a resume-style DOCX."""
     from docx import Document
 
     doc = Document()
-    doc.add_heading("Acme Corporation - Technical Architecture Document", level=0)
 
-    doc.add_heading("1. Introduction", level=1)
-    doc.add_paragraph(
-        "This document describes the technical architecture of the AcmeCloud platform. "
-        "The platform serves over 2,340 enterprise clients and processes an average of "
-        "50 million API requests per day."
-    )
+    doc.add_heading(f"{PROFILE['name']} — Resume Snapshot", level=0)
+    doc.add_paragraph(PROFILE["headline"])
+    doc.add_paragraph(f"Location: {PROFILE['location']}")
+    doc.add_paragraph(f"Email: {PROFILE['email']}")
+    doc.add_paragraph(f"GitHub: {PROFILE['github']}")
+    doc.add_paragraph(f"Portfolio: {PROFILE['portfolio_site']}")
+    doc.add_paragraph(f"Generated: {TODAY}")
 
-    doc.add_heading("2. System Architecture", level=1)
-    doc.add_paragraph(
-        "AcmeCloud follows a microservices architecture deployed on Kubernetes. "
-        "The system consists of 42 individual services communicating via gRPC and "
-        "message queues. The primary data store is PostgreSQL with read replicas, "
-        "supplemented by Redis for caching and Elasticsearch for full-text search."
-    )
+    doc.add_heading("Summary", level=1)
+    doc.add_paragraph(PROFILE["headline"])
+    doc.add_paragraph("Focus areas: RAG, retrieval, agentic workflows, and clean product engineering.")
 
-    doc.add_heading("2.1 Core Services", level=2)
-    doc.add_paragraph(
-        "The core services include the Authentication Service (OAuth 2.0 + SAML), "
-        "the Data Ingestion Pipeline (Apache Kafka), the Analytics Engine (Apache Spark), "
-        "and the API Gateway (Kong). Each service is independently deployable and "
-        "horizontally scalable."
-    )
+    doc.add_heading("Experience", level=1)
+    doc.add_heading("Accenture — Software Engineer (2024–Present)", level=2)
+    doc.add_paragraph(PROFILE["work_highlight"])
 
-    doc.add_heading("2.2 Data Layer", level=2)
-    doc.add_paragraph(
-        "Data is stored across multiple tiers: hot storage in PostgreSQL and Redis, "
-        "warm storage in Apache Parquet files on S3, and cold storage in Glacier. "
-        "The total data footprint is approximately 850 TB across all tiers."
-    )
+    doc.add_heading("Projects (selected)", level=1)
+    for p in PROJECTS:
+        doc.add_heading(p["name"], level=2)
+        doc.add_paragraph(f"Type: {p['type']}")
+        doc.add_paragraph(f"Pitch: {p['pitch']}")
+        doc.add_paragraph(f"Links: {p['links']}")
 
-    doc.add_heading("3. Security Architecture", level=1)
-    doc.add_paragraph(
-        "AcmeCloud implements a zero-trust security model. All service-to-service "
-        "communication is encrypted using mTLS. The platform is SOC 2 Type II "
-        "certified and compliant with GDPR, HIPAA, and PCI-DSS requirements. "
-        "Regular penetration testing is conducted quarterly by an independent "
-        "security firm."
-    )
+    doc.add_heading("Skills", level=1)
+    for category, notes in SKILLS:
+        doc.add_heading(category, level=2)
+        doc.add_paragraph(notes)
 
-    doc.add_heading("4. Deployment and Infrastructure", level=1)
-    doc.add_paragraph(
-        "The platform is deployed across 12 global data centers using a multi-region "
-        "active-active configuration. Average API response time is under 50ms for "
-        "the 99th percentile. The system maintains 99.99% uptime SLA."
-    )
+    doc.add_heading("Education", level=1)
+    doc.add_paragraph(PROFILE["education"])
 
-    path = os.path.join(SAMPLE_DIR, "acme_architecture.docx")
-    doc.save(path)
-    print(f"Created: {path}")
+    doc.add_heading("Links", level=1)
+    doc.add_paragraph(f"Portfolio: {PROFILE['portfolio_site']}")
+    doc.add_paragraph(f"GitHub: {PROFILE['github']}")
+    doc.add_paragraph(f"LinkedIn: {PROFILE['linkedin']}")
+    doc.add_paragraph(f"LeetCode: {PROFILE['leetcode']}")
+
+    path = os.path.join(SAMPLE_DIR, "aniket_mishra_resume.docx")
+    try:
+        doc.save(path)
+        print(f"Created: {path}")
+    except PermissionError:
+        alt = _fallback_path(path)
+        doc.save(alt)
+        print(f"Created (fallback): {alt}")
 
 
 def create_pptx():
-    """Create a sample PPTX presentation."""
+    """Create a hiring pitch deck PPTX."""
     from pptx import Presentation
-    from pptx.util import Inches
 
     prs = Presentation()
 
     # Slide 1: Title
     slide = prs.slides.add_slide(prs.slide_layouts[0])
-    slide.shapes.title.text = "Acme Corporation - Q3 2024 Investor Presentation"
-    slide.placeholders[1].text = "October 2024 | Confidential"
+    slide.shapes.title.text = f"{PROFILE['name']} — Hiring Snapshot"
+    slide.placeholders[1].text = f"{PROFILE['current_role']} | {PROFILE['location']}"
 
-    # Slide 2: Revenue Overview
+    # Slide 2: About
     slide = prs.slides.add_slide(prs.slide_layouts[1])
-    slide.shapes.title.text = "Revenue Overview"
+    slide.shapes.title.text = "About"
     body = slide.placeholders[1]
     body.text = (
-        "Total Revenue: $45.2M (+12% YoY)\n"
-        "Cloud Services: $28.1M (+23% YoY)\n"
-        "Software Licensing: $12.4M (-3% YoY)\n"
-        "Professional Services: $4.7M (+8% YoY)"
+        f"{PROFILE['headline']}\n"
+        f"Portfolio: {PROFILE['portfolio_site']}\n"
+        f"GitHub: {PROFILE['github']}"
     )
 
-    # Slide 3: Growth Metrics
+    # Slide 3: Experience highlight
     slide = prs.slides.add_slide(prs.slide_layouts[1])
-    slide.shapes.title.text = "Key Growth Metrics"
+    slide.shapes.title.text = "Experience Highlight"
     body = slide.placeholders[1]
     body.text = (
-        "Enterprise Clients: 2,340 (+24% YoY)\n"
-        "Annual Recurring Revenue: $165M (+28% YoY)\n"
-        "Net Promoter Score: 72 (+7 QoQ)\n"
-        "Customer Churn Rate: 2.1% (industry avg: 5.8%)"
+        f"{PROFILE['current_role']}\n"
+        f"{PROFILE['work_highlight']}"
     )
 
-    # Slide 4: Product Roadmap
+    # Slide 4: Projects
     slide = prs.slides.add_slide(prs.slide_layouts[1])
-    slide.shapes.title.text = "Product Roadmap - Q4 2024"
+    slide.shapes.title.text = "Projects (selected)"
+    body = slide.placeholders[1]
+    lines = []
+    for p in PROJECTS[:6]:
+        lines.append(f"- {p['name']}: {p['pitch']}")
+    body.text = "\n".join(lines)
+
+    # Slide 5: Skills
+    slide = prs.slides.add_slide(prs.slide_layouts[1])
+    slide.shapes.title.text = "Skills"
+    body = slide.placeholders[1]
+    body.text = "\n".join([f"- {c}: {n}" for c, n in SKILLS])
+
+    # Slide 6: Contact
+    slide = prs.slides.add_slide(prs.slide_layouts[1])
+    slide.shapes.title.text = "Contact"
     body = slide.placeholders[1]
     body.text = (
-        "1. AI-powered predictive analytics module\n"
-        "2. European data center expansion (Frankfurt, London)\n"
-        "3. Self-service onboarding portal\n"
-        "4. Advanced API rate limiting and throttling\n"
-        "5. ISO 27001 certification completion"
+        f"Email: {PROFILE['email']}\n"
+        f"LinkedIn: {PROFILE['linkedin']}\n"
+        f"GitHub: {PROFILE['github']}\n"
+        f"Portfolio: {PROFILE['portfolio_site']}"
     )
 
-    # Slide 5: Financial Outlook
-    slide = prs.slides.add_slide(prs.slide_layouts[1])
-    slide.shapes.title.text = "Q4 2024 Financial Outlook"
-    body = slide.placeholders[1]
-    body.text = (
-        "Revenue Guidance: $47-49M (+15-18% YoY)\n"
-        "Full Year 2024 Projection: $175-180M\n"
-        "R&D Investment: $15M in Q4\n"
-        "Planned Headcount: +200 by year-end"
-    )
+    path = os.path.join(SAMPLE_DIR, "aniket_mishra_pitch_deck.pptx")
+    try:
+        prs.save(path)
+        print(f"Created: {path}")
+    except PermissionError:
+        alt = _fallback_path(path)
+        prs.save(alt)
+        print(f"Created (fallback): {alt}")
 
-    path = os.path.join(SAMPLE_DIR, "acme_investor_deck.pptx")
-    prs.save(path)
-    print(f"Created: {path}")
+
+def create_pdf():
+    """Create a PDF portfolio snapshot (for PDF ingestion testing)."""
+    import fitz  # PyMuPDF
+
+    doc = fitz.open()
+
+    page1 = doc.new_page()
+    text1 = "\n".join(
+        [
+            f"{PROFILE['name']} — Portfolio Snapshot",
+            "",
+            f"Location: {PROFILE['location']}",
+            f"Current: {PROFILE['current_role']}",
+            "",
+            "Headline:",
+            PROFILE["headline"],
+            "",
+            "Work highlight:",
+            PROFILE["work_highlight"],
+            "",
+            f"Links: {PROFILE['portfolio_site']} | {PROFILE['github']} | {PROFILE['linkedin']}",
+            f"Generated: {TODAY}",
+        ]
+    )
+    page1.insert_text((72, 72), text1, fontsize=11)
+
+    page2 = doc.new_page()
+    lines = ["Selected projects:"]
+    for p in PROJECTS:
+        lines.append(f"- {p['name']} ({p['type']}): {p['pitch']}")
+        lines.append(f"  Links: {p['links']}")
+    page2.insert_text((72, 72), "\n".join(lines), fontsize=11)
+
+    path = os.path.join(SAMPLE_DIR, "aniket_mishra_portfolio.pdf")
+    try:
+        doc.save(path)
+        doc.close()
+        print(f"Created: {path}")
+    except PermissionError:
+        alt = _fallback_path(path)
+        doc.save(alt)
+        doc.close()
+        print(f"Created (fallback): {alt}")
+
+
+def create_txt():
+    """Create a plain-text Q&A profile (for TXT ingestion testing)."""
+    content = "\n".join(
+        [
+            f"{PROFILE['name']} — Hiring FAQ",
+            f"Generated: {TODAY}",
+            "",
+            "Q: Where are you based?",
+            f"A: {PROFILE['location']}",
+            "",
+            "Q: What is your current role?",
+            f"A: {PROFILE['current_role']}",
+            "",
+            "Q: What kinds of roles are you targeting?",
+            "A: Backend/full-stack roles focused on AI-powered products, RAG, and agentic systems.",
+            "",
+            "Q: What is one highlight from your work?",
+            f"A: {PROFILE['work_highlight']}",
+            "",
+            "Q: What projects should a recruiter/hiring manager look at first?",
+            "A: ToonShortsAI, FrontPage.ai, Quick Insight, and the fashion-trends extraction project.",
+            "",
+            "Links:",
+            f"- Portfolio: {PROFILE['portfolio_site']}",
+            f"- GitHub: {PROFILE['github']}",
+            f"- LinkedIn: {PROFILE['linkedin']}",
+            f"- LeetCode: {PROFILE['leetcode']}",
+            f"- Email: {PROFILE['email']}",
+        ]
+    )
+    path = os.path.join(SAMPLE_DIR, "aniket_mishra_hiring_faq.txt")
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content + "\n")
+        print(f"Created: {path}")
+    except PermissionError:
+        alt = _fallback_path(path)
+        with open(alt, "w", encoding="utf-8") as f:
+            f.write(content + "\n")
+        print(f"Created (fallback): {alt}")
 
 
 if __name__ == "__main__":
@@ -174,4 +378,6 @@ if __name__ == "__main__":
     create_xlsx()
     create_docx()
     create_pptx()
+    create_pdf()
+    create_txt()
     print("Done! Sample files created in data/sample/")
