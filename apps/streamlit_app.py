@@ -241,20 +241,35 @@ with st.sidebar:
                 ftype = doc.get("file_type", "").upper()
                 chunks = doc.get("chunk_count", 0)
                 size = doc.get("file_size", 0)
+                doc_id = doc.get("doc_id", "")
                 size_str = _human_size(size) if size else ""
                 meta_parts = [ftype, f"{chunks} chunks"]
                 if size_str:
                     meta_parts.insert(1, size_str)
                 meta = " · ".join(meta_parts)
-                st.markdown(
-                    f'<div class="doc-card">'
-                    f'<span class="doc-icon">{icon}</span>'
-                    f'<div class="doc-info">'
-                    f'<div class="doc-name">{name}</div>'
-                    f'<div class="doc-meta">{meta}</div>'
-                    f'</div></div>',
-                    unsafe_allow_html=True,
-                )
+
+                col_info, col_del = st.columns([5, 1])
+                with col_info:
+                    st.markdown(
+                        f'<div class="doc-card">'
+                        f'<span class="doc-icon">{icon}</span>'
+                        f'<div class="doc-info">'
+                        f'<div class="doc-name">{name}</div>'
+                        f'<div class="doc-meta">{meta}</div>'
+                        f'</div></div>',
+                        unsafe_allow_html=True,
+                    )
+                with col_del:
+                    if st.button("🗑️", key=f"del_{doc_id}", help=f"Remove {name}"):
+                        try:
+                            del_resp = httpx.delete(
+                                f"{BACKEND_URL}/documents/{doc_id}", timeout=60
+                            )
+                            del_resp.raise_for_status()
+                            st.toast(f"Removed {name}")
+                            st.rerun()
+                        except Exception as e:
+                            st.error(f"Failed to remove {name}: {e}")
         else:
             st.caption("No documents ingested yet.")
     except Exception:

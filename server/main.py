@@ -4,7 +4,7 @@ import asyncio
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -97,9 +97,44 @@ async def get_document(doc_id: str):
     from server.store.metadata_db import get_document as _get
     doc = _get(doc_id)
     if not doc:
-        from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="Document not found")
     return doc
+
+
+@app.delete("/documents/{doc_id}")
+async def delete_document(doc_id: str):
+    from server.store.metadata_db import get_document as _get, delete_document as _delete
+    from server.store.filestore import delete_doc_files
+
+    doc = _get(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+
+    file_name = doc.get("file_name", "unknown")
+
+    # 1. Delete chunks from Milvus
+    milvus = get_milvus()
+    chunks_deleted = await asyncio.to_thread(milvus.delete_by_doc_id, doc_id)
+
+    # 2. Delete metadata from SQLite
+    _delete(doc_id)
+
+    # 3. Delete files from local store
+    await asyncio.to_thread(delete_doc_files, doc_id)
+
+    # 4. Rebuild BM25 index
+    try:
+        from server.retrieval.bm25 import rebuild_bm25_index
+        await asyncio.to_thread(rebuild_bm25_index)
+    except Exception as e:
+        logger.error(f"BM25 index rebuild failed after delete: {e}")
+
+    return {
+        "doc_id": doc_id,
+        "file_name": file_name,
+        "chunks_deleted": chunks_deleted,
+        "status": "deleted",
+    }
 
 
 # ---------- Ingest ----------

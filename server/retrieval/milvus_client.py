@@ -182,6 +182,25 @@ class MilvusStore:
         except Exception as e:
             raise VectorDBError(f"Get chunk failed: {e}")
 
+    def delete_by_doc_id(self, doc_id: str) -> int:
+        """Delete all chunks belonging to a document. Returns count deleted."""
+        collection = self.ensure_collection()
+        try:
+            # Query to count before deleting
+            existing = collection.query(
+                expr=f'doc_id == "{doc_id}"',
+                output_fields=["chunk_id"],
+            )
+            count = len(existing)
+            if count == 0:
+                return 0
+            collection.delete(expr=f'doc_id == "{doc_id}"')
+            collection.flush()
+            logger.info(f"Deleted {count} chunks for doc_id={doc_id}")
+            return count
+        except Exception as e:
+            raise VectorDBError(f"Failed to delete chunks for doc {doc_id}: {e}")
+
     def get_all_chunks(self) -> List[dict]:
         """Retrieve all chunks (for BM25 index building)."""
         collection = self.ensure_collection()

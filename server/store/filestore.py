@@ -39,6 +39,18 @@ def save_extracted(doc_id: str, segments: list[dict[str, Any]]) -> Path:
     return dest
 
 
+def delete_doc_files(doc_id: str) -> bool:
+    """Remove the entire directory for a document. Returns True if it existed."""
+    import shutil
+
+    doc_dir = _objects_dir() / doc_id
+    if doc_dir.exists():
+        shutil.rmtree(doc_dir)
+        logger.info(f"Deleted file store for doc_id={doc_id}")
+        return True
+    return False
+
+
 def get_original_path(doc_id: str) -> Path | None:
     """Return the path to the original file, or None if not found."""
     doc_dir = _objects_dir() / doc_id

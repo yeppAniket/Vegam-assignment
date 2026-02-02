@@ -105,6 +105,17 @@ def get_document(doc_id: str) -> Optional[dict]:
         conn.close()
 
 
+def delete_document(doc_id: str) -> bool:
+    """Delete a document record. Returns True if a row was deleted."""
+    conn = _get_conn()
+    try:
+        cursor = conn.execute("DELETE FROM documents WHERE doc_id=?", (doc_id,))
+        conn.commit()
+        return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
 def list_documents() -> list[dict]:
     """Return all document records."""
     conn = _get_conn()
